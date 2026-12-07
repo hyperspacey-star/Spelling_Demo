@@ -705,8 +705,46 @@ function updateLeaderboardUI() {
     
     let displayDiv = document.getElementById('leaderboardDisplay');
     if (categoryLeaders.length > 0) {
-        let names = categoryLeaders.map((entry, index) => `${index + 1}.${entry.name}`).join(" 🥇 ");
-        displayDiv.innerText = `🏆 Mastered By: ${names}`; } else { displayDiv.innerText = "⭐ Be the first to master this list!"; } }  function recordMasteryToLeaderboard(category, userName) { let leaderboards = JSON.parse(localStorage.getItem('spelling_global_leaderboards')) \vert{}\vert{} {}; if (!leaderboards[category]) leaderboards[category] = [];  let alreadyMastered = leaderboards[category].some(entry => entry.name === userName); if (!alreadyMastered) { leaderboards[category].push({ name: userName, timestamp: Date.now() }); leaderboards[category].sort((a, b) => a.timestamp - b.timestamp); localStorage.setItem('spelling_global_leaderboards', JSON.stringify(leaderboards)); } }  document.getElementById('categorySelect').addEventListener('change', updateLeaderboardUI);  function saveCustomEconomy() { let cVal = parseFloat(document.getElementById('cfgCoinVal').value); let mVal = parseInt(document.getElementById('cfgMinutesVal').value); let lVal = document.getElementById('cfgLabelVal').value.trim(); let bVal = parseFloat(document.getElementById('cfgBonusVal').value);  if (cVal > 0 && mVal > 0 && lVal !== "" && bVal >= 0) { econCoinVal = cVal; econMinutesVal = mVal; econLabel = lVal; econBonusVal = bVal;  localStorage.setItem('spelling_cfg_coin', econCoinVal); localStorage.setItem('spelling_cfg_mins', econMinutesVal); localStorage.setItem('spelling_cfg_label', econLabel); localStorage.setItem('spelling_cfg_bonus_coin', econBonusVal);  updatePiggyBankUI(); alert(`✅ Rules Saved:\nPractice: $${econCoinVal.toFixed(2)} =${econMinutesVal} Mins of ${econLabel}\nBonus Words:$${econBonusVal.toFixed(2)} cash per word!`);
+        let names = categoryLeaders.map((entry, index) => `${index + 1}. ${entry.name}`).join(" 🥇 ");
+        displayDiv.innerText = `🏆 Mastered By: ${names}`;
+    } else {
+        displayDiv.innerText = "⭐ Be the first to master this list!";
+    }
+}
+
+function recordMasteryToLeaderboard(category, userName) {
+    let leaderboards = JSON.parse(localStorage.getItem('spelling_global_leaderboards')) || {};
+    if (!leaderboards[category]) leaderboards[category] = [];
+    
+    let alreadyMastered = leaderboards[category].some(entry => entry.name === userName);
+    if (!alreadyMastered) {
+        leaderboards[category].push({ name: userName, timestamp: Date.now() });
+        leaderboards[category].sort((a, b) => a.timestamp - b.timestamp);
+        localStorage.setItem('spelling_global_leaderboards', JSON.stringify(leaderboards));
+    }
+}
+
+document.getElementById('categorySelect').addEventListener('change', updateLeaderboardUI);
+
+function saveCustomEconomy() {
+    let cVal = parseFloat(document.getElementById('cfgCoinVal').value);
+    let mVal = parseInt(document.getElementById('cfgMinutesVal').value);
+    let lVal = document.getElementById('cfgLabelVal').value.trim();
+    let bVal = parseFloat(document.getElementById('cfgBonusVal').value);
+    
+    if (cVal > 0 && mVal > 0 && lVal !== "" && bVal >= 0) {
+        econCoinVal = cVal;
+        econMinutesVal = mVal;
+        econLabel = lVal;
+        econBonusVal = bVal;
+        
+        localStorage.setItem('spelling_cfg_coin', econCoinVal);
+        localStorage.setItem('spelling_cfg_mins', econMinutesVal);
+        localStorage.setItem('spelling_cfg_label', econLabel);
+        localStorage.setItem('spelling_cfg_bonus_coin', econBonusVal);
+        
+        updatePiggyBankUI();
+        alert(`✅ Rules Saved:\nPractice: $${econCoinVal.toFixed(2)} = ${econMinutesVal} Mins of ${econLabel}\nBonus Words: $${econBonusVal.toFixed(2)} cash per word!`);
     } else {
         alert("Please enter valid amounts and a reward name.");
     }
@@ -780,7 +818,11 @@ function updatePiggyBankUI() {
     
     document.getElementById('bankBalance').innerText = bankBalance.toFixed(2);
     document.getElementById('tvMinutes').innerText = totalMinutes;
-    document.getElementById('timeToNextCoin').innerText = `${minsLeft}:${secsLeft < 10 ? '0' : ''}${secsLeft}`;  document.querySelectorAll('.reward-label-text').forEach(el => el.innerText = econLabel); let tradeBtn = document.getElementById('tradeBtn'); if (tradeBtn) tradeBtn.innerText = `Trade $${econCoinVal.toFixed(2)} for ${econMinutesVal} Mins${econLabel}`;
+    document.getElementById('timeToNextCoin').innerText = `${minsLeft}:${secsLeft < 10 ? '0' : ''}${secsLeft}`;
+    
+    document.querySelectorAll('.reward-label-text').forEach(el => el.innerText = econLabel);
+    let tradeBtn = document.getElementById('tradeBtn');
+    if (tradeBtn) tradeBtn.innerText = `Trade $${econCoinVal.toFixed(2)} for ${econMinutesVal} Mins ${econLabel}`;
     
     let addBtn = document.getElementById('addBtnLabel');
     let subBtn = document.getElementById('subBtnLabel');
@@ -797,7 +839,9 @@ function tradeForTV() {
         activePlayingSeconds -= 900;
         localStorage.setItem(getStorageKey('spelling_active_seconds'), activePlayingSeconds);
         updatePiggyBankUI();
-        alert(`🎉 Enjoy ${econMinutesVal} minutes of${econLabel} for ${currentUser}! You earned it!`); } else { alert(`⏳ Keep practicing! You need at least $${econCoinVal.toFixed(2)} saved up to trade for${econLabel}.`);
+        alert(`🎉 Enjoy ${econMinutesVal} minutes of ${econLabel} for ${currentUser}! You earned it!`);
+    } else {
+        alert(`⏳ Keep practicing! You need at least $${econCoinVal.toFixed(2)} saved up to trade for ${econLabel}.`);
     }
 }
 
@@ -823,7 +867,7 @@ function applyExactBalance() {
         activePlayingSeconds = Math.floor((val / econCoinVal) * 900);
         localStorage.setItem(getStorageKey('spelling_active_seconds'), activePlayingSeconds);
         updatePiggyBankUI();
-        alert(`✅ Balance for ${currentUser} updated to$${val.toFixed(2)} (${Math.floor(val / econCoinVal) * econMinutesVal} mins${econLabel}).`);
+        alert(`✅ Balance for ${currentUser} updated to $${val.toFixed(2)} (${Math.floor(val / econCoinVal) * econMinutesVal} mins ${econLabel}).`);
     } else {
         alert("Please enter a valid dollar amount (e.g., 2.50 or 5.00).");
     }
@@ -846,4 +890,401 @@ function renderAuditLog() {
     tbody.innerHTML = '';
     
     if (logs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#888;">No gameplay history
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#888;">No gameplay history recorded for ${currentUser} yet.</td></tr>`;
+        return;
+    }
+    
+    logs.forEach(log => {
+        let tr = document.createElement('tr');
+        tr.innerHTML = `<td>${log.timestamp}</td><td>${log.category}</td><td><strong>${log.score}</strong></td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+function clearAuditLog() {
+    if (confirm(`Are you sure you want to clear the entire gameplay history log for ${currentUser}?`)) {
+        localStorage.removeItem(getStorageKey('spelling_audit_log'));
+        renderAuditLog();
+    }
+}
+
+function startGame() {
+    currentCategory = document.getElementById('categorySelect').value;
+    const userWeeks = premiumSpellingData[currentUser];
+    
+    if (userWeeks && userWeeks[currentCategory]) {
+        fullCustomList = userWeeks[currentCategory].words;
+        currentQueue = fullCustomList.slice(0, 10); 
+        isBonusMode = false;
+    } else {
+        fullCustomList = [];
+        currentQueue = Object.keys(spellingDictionary[currentCategory] || {});
+        isBonusMode = false;
+    }
+    
+    if (currentQueue.length === 0) {
+        alert("No words available for this list.");
+        return;
+    }
+    
+    totalWordsToSpell = currentQueue.length;
+    isFirstPass = true;
+    firstTryPerfectCount = 0;
+    hintUsedInCurrentSession = false;
+    
+    document.getElementById('currentCategoryTitle').innerText = `${currentCategory} (${currentUser})`;
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('userHeader').style.display = 'none';
+    document.getElementById('homeBtn').style.display = 'block';
+    
+    isTimerRunning = true;
+    startSpellingPhase();
+}
+
+function startBonusRound() {
+    currentQueue = fullCustomList.slice(10); 
+    totalWordsToSpell = currentQueue.length;
+    isFirstPass = true;
+    firstTryPerfectCount = 0;
+    hintUsedInCurrentSession = false;
+    isBonusMode = true;
+    
+    document.getElementById('currentCategoryTitle').innerText = `${currentCategory} - Bonus Set (${currentUser})`;
+    document.getElementById('endScreen').style.display = 'none';
+    document.getElementById('gameArea').style.display = 'block';
+    
+    currentWordIndex = 0;
+    missedWordsQueue = [];
+    loadWord();
+}
+
+function startSpellingPhase() {
+    document.getElementById('reviewArea').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'none';
+    document.getElementById('gameArea').style.display = 'block';
+    
+    currentWordIndex = 0;
+    if (isFirstPass) missedWordsQueue = [];
+    loadWord();
+}
+
+function loadWord() {
+    currentWord = currentQueue[currentWordIndex].toUpperCase();
+    currentLetterIndex = 0;
+    mistakes = 0;
+    mistakesOnCurrentLetter = 0;
+    wordFailedThisRound = false;
+    
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('message').innerText = "";
+    document.getElementById('clueDisplay').style.display = "none";
+    document.getElementById('keyboard').style.pointerEvents = "auto";
+    
+    let wordLower = currentWord.toLowerCase();
+    
+    let rawHint = "💡 Listen closely to the sounds!";
+    if (spellingDictionary[currentCategory] && spellingDictionary[currentCategory][wordLower]) {
+        rawHint = spellingDictionary[currentCategory][wordLower];
+    }
+    
+    let parsed = parseHintData(rawHint);
+    document.getElementById('emojiClueDisplay').innerText = parsed.emoji;
+
+    updateLivesDisplay();
+    updateWordDisplay();
+    buildKeyboard();
+    
+    audioPlayer.src = getAudioPath(currentUser, currentCategory, wordLower);
+    audioPlayer.load();
+    playCurrentAudio();
+}
+
+function playCurrentAudio() {
+    resetIdleTimer();
+    audioPlayer.currentTime = 0;
+    audioPlayer.play().catch(e => console.log("Audio block/missing:", e));
+}
+
+function updateWordDisplay() {
+    let displayString = "";
+    for (let i = 0; i < currentWord.length; i++) {
+        if (i < currentLetterIndex) {
+            displayString += (currentWord[i] === " " ? "\xa0\xa0" : currentWord[i]) + " ";
+        } else {
+            displayString += "_ ";
+        }
+    }
+    document.getElementById('wordDisplay').innerText = displayString.trim();
+    
+    if (currentLetterIndex === currentWord.length) {
+        document.getElementById('message').innerText = wordFailedThisRound ? "💪 Good job correcting it!" : "✅ Perfect!";
+        document.getElementById('keyboard').style.pointerEvents = "none";
+        document.getElementById('nextBtn').style.display = 'block';
+    }
+}
+
+function updateLivesDisplay() {
+    let livesLeft = 6 - mistakes;
+    let heartString = "";
+    for (let i = 0; i < livesLeft; i++) heartString += "❤️";
+    for (let i = 0; i < mistakes; i++) heartString += "🖤";
+    document.getElementById('livesDisplay').innerText = heartString;
+}
+
+function triggerHint() {
+    resetIdleTimer();
+
+    if (!isFirstPass) {
+        document.getElementById('message').innerText = "🔒 Text hints are disabled in Review! Use your ears and the permanent visual clue!";
+        return;
+    }
+    
+    if (mistakes < 4) {
+        document.getElementById('message').innerText = `🔒 Clever hints unlock after losing 4 hearts! Keep trying! (${4 - mistakes} more mistakes to unlock)`;
+        return;
+    }
+
+    hintUsedInCurrentSession = true;
+
+    let clueDiv = document.getElementById('clueDisplay');
+    clueDiv.style.display = "block";
+    let wordLower = currentWord.toLowerCase();
+    
+    let rawHint = "💡 Listen closely to the sounds!";
+    if (spellingDictionary[currentCategory] && spellingDictionary[currentCategory][wordLower]) {
+        rawHint = spellingDictionary[currentCategory][wordLower];
+    }
+    
+    let parsed = parseHintData(rawHint);
+    
+    clueDiv.innerHTML = `<div style="font-weight: bold; font-size: 18px; color: #d35400; margin-bottom: 8px;">🎯 Word to Spell: <span style="letter-spacing: 2px; text-decoration: underline;">${currentWord}</span></div>${parsed.text}`;
+}
+
+function manualHintClick() {
+    resetIdleTimer();
+    triggerHint();
+}
+
+function handleGuess(letter, btnElement) {
+    resetIdleTimer();
+
+    if (mistakes >= 6 || currentLetterIndex >= currentWord.length) return;
+    
+    if (letter === currentWord[currentLetterIndex]) {
+        currentLetterIndex++;
+        mistakesOnCurrentLetter = 0;
+        updateWordDisplay();
+    } else {
+        mistakes++;
+        mistakesOnCurrentLetter++;
+        if (!wordFailedThisRound) wordFailedThisRound = true; 
+        
+        if (mistakes >= 4 && isFirstPass) {
+            triggerHint();
+        }
+        
+        updateLivesDisplay();
+        
+        if (mistakes >= 6) {
+            document.getElementById('message').innerText = `❌ Out of hearts! The word was: ${currentWord}`;
+            document.getElementById('keyboard').style.pointerEvents = "none";
+            document.getElementById('nextBtn').style.display = 'block';
+            if (isFirstPass) triggerHint();
+        }
+    }
+}
+
+function buildKeyboard() {
+    const keyboardDiv = document.getElementById('keyboard');
+    keyboardDiv.innerHTML = '';
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('').forEach(letter => {
+        let btn = document.createElement('button');
+        btn.className = 'key';
+        btn.innerText = letter;
+        btn.onclick = () => handleGuess(letter, btn);
+        keyboardDiv.appendChild(btn);
+    });
+}
+
+function processNext() {
+    resetIdleTimer(); 
+    if (isFirstPass && !wordFailedThisRound) firstTryPerfectCount++;
+    if (wordFailedThisRound) missedWordsQueue.push({ word: currentWord });
+    
+    currentWordIndex++;
+    if (currentWordIndex >= currentQueue.length) {
+        isFirstPass = false;
+        if (missedWordsQueue.length > 0) {
+            startReviewPhase();
+        } else {
+            showEndScreen();
+        }
+    } else {
+        loadWord();
+    }
+}
+
+let reviewIndex = 0;
+function startReviewPhase() {
+    document.getElementById('gameArea').style.display = 'none';
+    document.getElementById('reviewArea').style.display = 'block';
+    document.getElementById('reviewInstructions').innerText = `You missed ${missedWordsQueue.length} word(s). Let's train your eyes before re-spelling them!`;
+    reviewIndex = 0;
+    loadReviewWord();
+}
+
+function loadReviewWord() {
+    document.getElementById('nextReviewBtn').style.display = 'none';
+    let currentReview = missedWordsQueue[reviewIndex];
+    currentWord = currentReview.word.toUpperCase();
+    
+    let options = new Set([currentWord]);
+    let vowels = "AEIOU".split("");
+    let expectedLetter = currentWord[0];
+    let pool = vowels.includes(expectedLetter) ? vowels : "BCDFGHJKLMNPQRSTVWXYZ".split("");
+    pool = pool.sort(() => 0.5 - Math.random());
+    
+    for (let char of pool) {
+        if (options.size >= 4) break;
+        if (char !== expectedLetter) {
+            options.add(char + currentWord.substring(1));
+        }
+    }
+    
+    let optionArray = Array.from(options).sort(() => 0.5 - Math.random());
+    const optionsDiv = document.getElementById('reviewOptions');
+    optionsDiv.innerHTML = '';
+    
+    optionArray.forEach(opt => {
+        let btn = document.createElement('button');
+        btn.className = 'review-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkReviewAnswer(opt, currentWord, btn);
+        optionsDiv.appendChild(btn);
+    });
+    
+    let wordLower = currentWord.toLowerCase();
+    audioPlayer.src = getAudioPath(currentUser, currentCategory, wordLower);
+    audioPlayer.load();
+    playCurrentAudio();
+}
+
+function checkReviewAnswer(selected, correct, btnElement) {
+    resetIdleTimer();
+
+    if (selected === correct) {
+        btnElement.classList.add('correct-choice');
+        let allBtns = document.querySelectorAll('.review-btn');
+        allBtns.forEach(b => b.style.pointerEvents = 'none');
+        
+        let nextBtn = document.getElementById('nextReviewBtn');
+        nextBtn.style.display = 'block';
+        nextBtn.innerText = (reviewIndex === missedWordsQueue.length - 1) ? "Re-Spell Missed Words ➡️" : "Next Word ➡️";
+    } else {
+        btnElement.classList.add('wrong-choice');
+        btnElement.style.pointerEvents = 'none';
+    }
+}
+
+function nextReview() {
+    resetIdleTimer();
+    reviewIndex++;
+    if (reviewIndex >= missedWordsQueue.length) {
+        currentQueue = missedWordsQueue.map(item => item.word);
+        missedWordsQueue = [];
+        startSpellingPhase();
+    } else {
+        loadReviewWord();
+    }
+}
+
+function showEndScreen() {
+    isTimerRunning = false;
+    document.getElementById('gameArea').style.display = 'none';
+    document.getElementById('reviewArea').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'block';
+    
+    let scoreText = `${firstTryPerfectCount} / ${totalWordsToSpell}`;
+    document.getElementById('reportScore').innerText = scoreText;
+    
+    logGameActivity(currentCategory + (isBonusMode ? " (Bonus)" : ""), scoreText);
+    
+    let isFullyMastered = (firstTryPerfectCount === totalWordsToSpell) && !hintUsedInCurrentSession;
+    let reportMsgEl = document.getElementById('reportMessage');
+    
+    let hasBonusWords = (!isBonusMode && fullCustomList.length > 10);
+    
+    let existingBonusBtn = document.getElementById('bonusBtn');
+    if (existingBonusBtn) existingBonusBtn.remove();
+
+    if (isBonusMode) {
+        if (isFullyMastered) {
+            recordMasteryToLeaderboard(currentCategory + " (Bonus)", currentUser);
+            if (!masteredCategories.includes(currentCategory + " (Bonus)")) {
+                masteredCategories.push(currentCategory + " (Bonus)");
+                localStorage.setItem(getStorageKey('spelling_mastered'), JSON.stringify(masteredCategories));
+                activePlayingSeconds += 3600; 
+                localStorage.setItem(getStorageKey('spelling_active_seconds'), activePlayingSeconds);
+                updatePiggyBankUI();
+            }
+            reportMsgEl.innerHTML = `🌟 <strong>BONUS LIST MASTERED!</strong> 🌟<br><br>Incredible job, ${currentUser}! You are totally ready for the real test to earn that cash! 💸`;
+        } else {
+            let reason = hintUsedInCurrentSession ? "Hints were used" : "some minor errors were made";
+            reportMsgEl.innerHTML = `💪 Great effort on the Bonus Words, ${currentUser}! (${reason}).<br><br>Keep practicing to guarantee that cash prize on the real test! 💸`;
+        }
+        return; 
+    }
+
+    let flashyBannerHTML = "";
+    if (hasBonusWords) {
+        let maxBonus = ((fullCustomList.length - 10) * econBonusVal).toFixed(2);
+        let displayBonus = (econBonusVal < 1) ? `${Math.round(econBonusVal * 100)}¢` : `$${econBonusVal.toFixed(2)}`;
+
+        flashyBannerHTML = `
+        <div class="flashy-bonus-box">
+            <div><span class="money-icon wiggle">💵</span><span class="money-icon wiggle">💰</span><span class="money-icon wiggle">💵</span></div>
+            <div class="pulse-text">🎉 CASH PRIZE OPPORTUNITY! 🎉</div>
+            <p class="confetti-text">Earn ${displayBonus} for EVERY bonus word spelled correctly on the real test!!</p>
+            <p style="font-size: 16px; color: #856404; font-weight: bold;">(That's up to $${maxBonus} extra cash!)</p>
+            <div><span class="money-icon wiggle">🎊</span><span class="money-icon wiggle">🤑</span><span class="money-icon wiggle">🎊</span></div>
+        </div>`;
+    }
+
+    if (isFullyMastered) {
+        recordMasteryToLeaderboard(currentCategory, currentUser);
+        
+        if (!masteredCategories.includes(currentCategory)) {
+            masteredCategories.push(currentCategory);
+            localStorage.setItem(getStorageKey('spelling_mastered'), JSON.stringify(masteredCategories));
+            
+            activePlayingSeconds += 3600; 
+            localStorage.setItem(getStorageKey('spelling_active_seconds'), activePlayingSeconds);
+            updatePiggyBankUI();
+        }
+
+        if (hasBonusWords) {
+            reportMsgEl.innerHTML = `🌟 <strong>Flawless Mastery of the first 10 words!</strong> 🌟<br>` + flashyBannerHTML;
+            
+            let bonusBtn = document.createElement('button');
+            bonusBtn.id = 'bonusBtn';
+            bonusBtn.className = 'btn btn-warning';
+            bonusBtn.style = 'font-size: 24px; padding: 15px 30px; display: block; margin: 15px auto; border: 3px solid #d35400; font-weight: 900; background-color: #f1c40f; color: #c0392b; animation: pulse 1.5s infinite;';
+            bonusBtn.innerText = "⭐ PLAY BONUS WORDS NOW! ⭐";
+            bonusBtn.onclick = startBonusRound;
+            document.getElementById('endScreen').insertBefore(bonusBtn, document.getElementById('endScreen').lastElementChild);
+        } else {
+            reportMsgEl.innerHTML = `🌟 Flawless Mastery! ${currentUser} spelled every word strictly without hints or errors and earned a $${(4 * econCoinVal).toFixed(2)} ${econLabel} Jackpot!`;
+        }
+    } else {
+        let reason = hintUsedInCurrentSession ? "Hints were used" : "some minor errors were made";
+        
+        if (hasBonusWords) {
+            reportMsgEl.innerHTML = `💪 Great effort, ${currentUser}! (${reason}).<br><br><strong>You must master these first 10 words strictly without errors on the first try to unlock the 10 BONUS words!</strong><br>` + flashyBannerHTML;
+        } else {
+            reportMsgEl.innerHTML = `💪 Great effort, ${currentUser}! (${reason}). Master the list by spelling every word strictly without errors on the first try to earn the $${(4 * econCoinVal).toFixed(2)} Jackpot!`;
+        }
+    }
+}
+</script>
+</body>
+</html>
